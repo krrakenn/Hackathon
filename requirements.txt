@@ -1,0 +1,9 @@
+flask
+google-genai
+rembg
+onnxruntime
+Pillow
+python-dotenv
+numpy
+PyMuPDF
+requests

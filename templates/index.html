@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntelliParse — AI Image & PDF Intelligence</title>
+  <meta name="description" content="Agentic AI-powered image analysis, PDF catalog parsing, and batch CSV processing for e-commerce product cataloging." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=3" />
+</head>
+<body>
+  <div class="ambient">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">IP</span>
+        <span class="logo-text">IntelliParse</span>
+      </div>
+      <p class="tagline">Agentic AI for Product Intelligence</p>
+    </div>
+  </header>
+
+  <!-- Mode Toggle (3 modes) -->
+  <div id="mode-toggle-wrapper">
+    <div class="mode-toggle three-mode">
+      <button id="mode-image" class="mode-btn active" data-mode="image">Image</button>
+      <button id="mode-pdf" class="mode-btn" data-mode="pdf">PDF</button>
+      <button id="mode-batch" class="mode-btn" data-mode="batch">Batch</button>
+      <div class="mode-slider"></div>
+    </div>
+  </div>
+
+  <main id="app-main">
+
+    <!-- ═══ IMAGE MODE ═══ -->
+    <div id="image-mode">
+      <section id="upload-section" class="card">
+        <h2 class="section-title">Upload Image</h2>
+        <div id="drop-zone" class="drop-zone">
+          <div class="drop-zone-content">
+            <div class="upload-icon-wrap">
+              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+              </svg>
+            </div>
+            <p class="drop-text">Drag & drop your image here</p>
+            <p class="drop-subtext">or click to browse — PNG, JPG, WEBP — Max 16 MB</p>
+          </div>
+          <input type="file" id="file-input" accept="image/*" hidden />
+        </div>
+        <div id="preview-container" class="preview-container hidden">
+          <img id="preview-image" alt="Preview" />
+          <button id="clear-btn" class="btn-icon" title="Remove">x</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="action-row" style="justify-content:center">
+          <button id="analyze-btn" class="btn btn-primary" disabled>
+            <span class="btn-text">Process Image</span>
+            <span class="btn-loader hidden"><span class="spinner"></span> Processing...</span>
+          </button>
+        </div>
+        <p class="hint-text">The agent will assess quality, then autonomously decide which analysis tools to invoke.</p>
+      </section>
+
+      <!-- Quality Score Card (always visible after analysis) -->
+      <section id="quality-card" class="card hidden">
+        <h2 class="section-title">Quality Assessment</h2>
+        <div class="quality-display">
+          <div class="quality-score-ring">
+            <svg viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle id="quality-ring" class="ring-fill" cx="60" cy="60" r="52" />
+            </svg>
+            <span id="quality-score-value" class="ring-value">--</span>
+          </div>
+          <div class="quality-details">
+            <div class="quality-tier" id="quality-tier">--</div>
+            <div class="quality-issues" id="quality-issues"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section id="results-section" class="card hidden">
+        <h2 class="section-title">Agent Analysis</h2>
+        <div id="before-after-container" class="before-after hidden">
+          <div class="ba-panel"><h3>Original</h3><img id="ba-original" alt="Original" /></div>
+          <div class="ba-divider">&rarr;</div>
+          <div class="ba-panel"><h3>Background Removed</h3><img id="ba-processed" alt="Processed" /></div>
+        </div>
+        <div id="analysis-output" class="analysis-output"></div>
+        <div id="download-row" class="action-row hidden">
+          <a id="download-bg-btn" class="btn btn-primary" download="bg_removed.png">Download Image</a>
+          <button id="copy-analysis-btn" class="btn btn-outline">Copy Analysis</button>
+          <button id="new-analysis-btn" class="btn btn-outline">New Analysis</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ═══ PDF MODE ═══ -->
+    <div id="pdf-mode" class="hidden">
+      <section id="pdf-upload-section" class="card">
+        <h2 class="section-title">Upload PDF</h2>
+        <div id="pdf-drop-zone" class="drop-zone">
+          <div class="drop-zone-content">
+            <div class="upload-icon-wrap">
+              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <p class="drop-text">Drag & drop your PDF here</p>
+            <p class="drop-subtext">or click to browse — Max 10 pages — Max 10 MB</p>
+          </div>
+          <input type="file" id="pdf-file-input" accept=".pdf,application/pdf" hidden />
+        </div>
+        <div id="pdf-preview-container" class="preview-container hidden">
+          <div class="pdf-preview-info">
+            <span class="pdf-icon-large">PDF</span>
+            <span id="pdf-filename" class="pdf-name"></span>
+            <span id="pdf-filesize" class="pdf-size"></span>
+          </div>
+          <button id="pdf-clear-btn" class="btn-icon" title="Remove">x</button>
+        </div>
+      </section>
+
+      <section id="pdf-operations-section" class="card">
+        <h2 class="section-title">PDF Operations</h2>
+        <div class="ops-grid">
+          <label class="op-card core" for="pdf-op-group">
+            <input type="checkbox" id="pdf-op-group" value="group_products" checked />
+            <div class="op-inner"><span class="op-label">Group Product Images</span><span class="op-badge">Core</span></div>
+          </label>
+          <label class="op-card extra" for="pdf-op-process">
+            <input type="checkbox" id="pdf-op-process" value="image_processing" />
+            <div class="op-inner"><span class="op-label">Image Processing</span><span class="op-badge extra-badge">Core</span></div>
+          </label>
+        </div>
+        <div class="action-row">
+          <button id="pdf-analyze-btn" class="btn btn-primary" disabled>
+            <span class="btn-text">Process PDF</span>
+            <span class="btn-loader hidden"><span class="spinner"></span> Processing...</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="pdf-results-section" class="card hidden">
+        <h2 class="section-title">PDF Results</h2>
+        <div id="pdf-summary" class="pdf-summary"></div>
+        <div id="pdf-groups-container"></div>
+        <div id="pdf-image-analyses"></div>
+        <div class="action-row" style="margin-top:20px;">
+          <button id="pdf-copy-btn" class="btn btn-outline">Copy Results</button>
+          <button id="pdf-new-btn" class="btn btn-outline">New PDF</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ═══ BATCH MODE ═══ -->
+    <div id="batch-mode" class="hidden">
+      <section class="card">
+        <h2 class="section-title">Batch Process</h2>
+        <p class="batch-desc">Upload a CSV file with image URLs. Each image will be scored for quality and analyzed for product information. You'll get back an enriched CSV.</p>
+        <div id="batch-drop-zone" class="drop-zone">
+          <div class="drop-zone-content">
+            <div class="upload-icon-wrap">
+              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <p class="drop-text">Drag & drop your CSV here</p>
+            <p class="drop-subtext">or click to browse — Max 100 rows — One URL per row</p>
+          </div>
+          <input type="file" id="batch-file-input" accept=".csv,text/csv" hidden />
+        </div>
+        <div id="batch-preview" class="preview-container hidden">
+          <div class="pdf-preview-info">
+            <span class="pdf-icon-large">CSV</span>
+            <span id="batch-filename" class="pdf-name"></span>
+            <span id="batch-filesize" class="pdf-size"></span>
+          </div>
+          <button id="batch-clear-btn" class="btn-icon" title="Remove">x</button>
+        </div>
+        <div class="action-row" style="margin-top:16px">
+          <button id="batch-process-btn" class="btn btn-primary" disabled>
+            <span class="btn-text">Process Batch</span>
+            <span class="btn-loader hidden"><span class="spinner"></span> Processing...</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="batch-results-section" class="card hidden">
+        <h2 class="section-title">Batch Results</h2>
+        <div id="batch-stats" class="pdf-stats"></div>
+        <div id="batch-table-container" class="batch-table-wrap"></div>
+        <div class="action-row" style="margin-top:16px">
+          <a id="batch-download-btn" class="btn btn-primary" download="batch_results.csv">Download CSV</a>
+          <button id="batch-new-btn" class="btn btn-outline">New Batch</button>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer id="app-footer">
+    <p>Built for IndiaMART Hackathon &middot; Powered by Gemini</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="/static/script.js?v=3"></script>
+</body>
+</html>
